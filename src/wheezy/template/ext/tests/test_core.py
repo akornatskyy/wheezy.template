@@ -652,6 +652,14 @@ Welcome, @name!\\
 @end
 @welcome('John')""")
 
+    def tb_lines(self, source: str, ctx: dict[str, typing.Any]) -> list[int]:
+        try:
+            self.render(source, ctx)
+        except AttributeError as e:
+            tb = traceback.extract_tb(e.__traceback__)
+            return [t.lineno or 0 for t in tb if t.filename == "test.html"]
+        self.fail("AttributeError not raised")
+
     def test_def_compound_lineno(self) -> None:
         """Traceback line numbers match the template source."""
         source = """\
@@ -666,19 +674,58 @@ Welcome, @name!\\
     @end
 @end
 @ctx['f'](one, two)"""
-        for f, lines in [
-            (lambda one, two: one(1), [11, 3]),
-            (lambda one, two: two([1]), [11, 8]),
+        for f, line in [
+            (lambda one, two: one(1), 3),
+            (lambda one, two: two([1]), 8),
         ]:
-            try:
-                self.render(source, {"f": f})
-            except AttributeError as e:
-                tb = traceback.extract_tb(e.__traceback__)
-                assert lines == [
-                    t.lineno for t in tb if t.filename == "test.html"
-                ]
-            else:
-                self.fail("AttributeError not raised")
+            assert [11, line] == self.tb_lines(source, {"f": f})
+
+    def test_def_compound_lineno_many(self) -> None:
+        source = """@def a(x):
+    @if x:
+        @x.foo
+    @end
+@end
+@def b(x):
+    @for i in x:
+        @i.foo
+    @end
+@end
+@def c(x):
+    @for i in x:
+        @i.foo
+    @end
+@end
+@ctx['f'](a, b, c)"""
+        for f, line in [
+            (lambda a, b, c: a(1), 3),
+            (lambda a, b, c: b([1]), 8),
+            (lambda a, b, c: c([1]), 13),
+        ]:
+            assert [16, line] == self.tb_lines(source, {"f": f})
+
+    def test_def_compound_lineno_nested(self) -> None:
+        source = """@def a(x):
+    @if x:
+        @for i in x:
+            @i.foo
+        @end
+    @end
+@end
+@a([1])"""
+        assert [8, 4] == self.tb_lines(source, {})
+
+    def test_def_compound_lineno_after_statements(self) -> None:
+        source = """@require(y)
+@(z = 1)
+text
+@def a(x):
+    @if x:
+        @x.foo
+    @end
+@end
+@a(y)"""
+        assert [9, 6] == self.tb_lines(source, {"y": 1})
 
     def test_def_no_syntax_error(self) -> None:
         assert "Welcome, John!" == self.render("""\
@@ -751,6 +798,30 @@ class MultiTemplateTestCase(unittest.TestCase):
             }
         )
         assert "        Hi, John!\n" == self.render("tmpl.html", {})
+
+    def test_extends_def_compound_lineno(self) -> None:
+        self.templates.update(
+            {
+                "master.html": """@def say_hi(name):
+    Hello, @name!
+@end
+@say_hi(1)""",
+                "tmpl.html": """@extends('master.html')
+@def say_hi(name):
+    @if name:
+        @name.foo
+    @end
+@end
+""",
+            }
+        )
+        try:
+            self.render("tmpl.html", {})
+        except AttributeError as e:
+            tb = traceback.extract_tb(e.__traceback__)
+            assert 4 == [t.lineno for t in tb if t.filename == "tmpl.html"][-1]
+        else:
+            self.fail("AttributeError not raised")
 
     def test_extends_dynamic(self) -> None:
         self.templates.update(
