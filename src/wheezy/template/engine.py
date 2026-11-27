@@ -111,7 +111,9 @@ class Engine:
                         source, name
                     )["render"]
                 except SyntaxError as e:
-                    raise complement_syntax_error(e, template_source, source)
+                    raise complement_syntax_error(
+                        e, template_source, source
+                    ) from e
 
                 self.renders[name] = render_template
                 self.templates[name] = self.template_class(
@@ -138,7 +140,9 @@ class Engine:
                         source, name
                     )
                 except SyntaxError as e:
-                    raise complement_syntax_error(e, template_source, source)
+                    raise complement_syntax_error(
+                        e, template_source, source
+                    ) from e
         finally:
             self.lock.release()
 
@@ -193,20 +197,15 @@ def complement_syntax_error(
 
     """
     lineno = err.lineno or 0
-    text = """\
-{}
+    text = f"""\
+{err.text}
 template snippet:
-{}
+{source_chunk(template_source, lineno - 2, 1)}
 
 generated snippet:
-{}
+{source_chunk(source, lineno, -1)}
 
-    {}""".format(
-        err.text,
-        source_chunk(template_source, lineno - 2, 1),
-        source_chunk(source, lineno, -1),
-        err.text and err.text.strip() or "",
-    )
+    {err.text and err.text.strip() or ""}"""
     return err.__class__(err.msg, (err.filename, lineno - 2, err.offset, text))
 
 
