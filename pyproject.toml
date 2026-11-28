@@ -59,3 +59,9 @@ version = { attr = "wheezy.template.__version__" }
 [tool.coverage.run]
 source = ["src/wheezy/template"]
 omit = ["*/test_*.py", "*/tests/*"]
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "N", "C90", "UP"]
