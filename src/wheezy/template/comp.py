@@ -1,12 +1,11 @@
 import ast
 import typing
-from _thread import allocate_lock  # noqa
-
-Tuple: typing.Any = tuple
-List: typing.Any = list
+from _thread import allocate_lock
 
 # Marks a generated line that has no counterpart in the template source.
 EXTRA_LINE = "  # wheezy.template: extra line"
+
+_ATTRS = (("lineno", "col_offset"), ("end_lineno", "end_col_offset"))
 
 
 def adjust_source_lineno(source: str, name: str, lineno: int) -> ast.Module:
@@ -21,10 +20,7 @@ def adjust_source_lineno(source: str, name: str, lineno: int) -> ast.Module:
     # lines < 1, which compile() rejects since python 3.11. Move such
     # nodes to line 1.
     for n in ast.walk(node):
-        for line_attr, col_attr in (
-            ("lineno", "col_offset"),
-            ("end_lineno", "end_col_offset"),
-        ):
+        for line_attr, col_attr in _ATTRS:
             ln = getattr(n, line_attr, None)
             if ln is None:
                 continue
@@ -36,9 +32,4 @@ def adjust_source_lineno(source: str, name: str, lineno: int) -> ast.Module:
     return typing.cast(ast.Module, node)
 
 
-__all__ = (
-    "EXTRA_LINE",
-    "List",
-    "Tuple",
-    "adjust_source_lineno",
-)
+__all__ = ("EXTRA_LINE", "adjust_source_lineno", "allocate_lock")

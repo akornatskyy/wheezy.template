@@ -38,3 +38,18 @@ class DeterminedTestCase(unittest.TestCase):
             @model.username.label(_('Username: '))
         """
         )
+
+
+class HelpersTestCase(unittest.TestCase):
+    def test_helpers(self) -> None:
+        from wheezy.template.ext.determined import (
+            determined,
+            parse_params,
+            str_or_int,
+        )
+
+        assert not determined("1, a=b.c")
+        assert not determined("a.b")
+        assert parse_params("x, lang='en'") == (["x"], {"lang": "'en'"})
+        assert parse_params("a=1") == ([], {"a": "1"})
+        assert str_or_int("100") and not str_or_int("a.b")

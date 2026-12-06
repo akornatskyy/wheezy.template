@@ -54,11 +54,8 @@ class FileLoader(Loader):
         """Returns a full path by a template name."""
         for path in self.searchpath:
             filename = os.path.join(path, name)
-            if not os.path.exists(filename):
-                continue
-            if not os.path.isfile(filename):
-                continue
-            return filename
+            if os.path.isfile(filename):
+                return filename
         return None
 
     def load(self, name: str) -> str | None:

@@ -22,7 +22,7 @@ ctx = {
             "<i>": 9,
             "j": "<10>",
         }
-        for x in range(1000)
+        for _ in range(1000)
     ]
 }
 
@@ -56,10 +56,10 @@ def test_list_append() -> str:
             w("        <td>")
             w(escape(key))
             w("</td><td>")
-            w(str(value))
+            w(s(value))
             w("</td>\n")
         w("    </tr>\n")
-    w("</table>")
+    w("</table>\n")
     return "".join(b)
 
 
@@ -80,7 +80,7 @@ def test_join_yield() -> str:
                 yield s(value)
                 yield "</td>\n"
             yield "    </tr>\n"
-        yield "</table>"
+        yield "</table>\n"
 
     return "".join(root())
 
@@ -107,7 +107,7 @@ def test_list_extend() -> str:
                 )
             )
         e(("    </tr>\n",))
-    e(("</table>",))
+    e(("</table>\n",))
     return "".join(b)
 
 
@@ -574,27 +574,25 @@ else:
 
 
 def run() -> None:
-    import profile
+    from cProfile import Profile
     from pstats import Stats
     from timeit import repeat
 
-    print("                     msec    rps  tcalls  funcs")
+    print("                           msec     rps  tcalls  funcs")
     for name, test, number in sorted(tests):
         if test:
             try:
-                st = Stats(
-                    profile.Profile().runctx("test()", globals(), locals())
-                )
+                st = Stats(Profile().runctx("test()", globals(), locals()))
                 t = min(repeat(test, number=number))
                 print(
-                    f"{name:<17} {1000 * t / number:7.2f} {number / t:6.2f} "
+                    f"{name:<23} {1000 * t / number:7.2f} {number / t:7.2f} "
                     f"{st.total_calls:7d} {len(st.stats):6d}",
                     flush=True,
                 )
             except Exception:  # noqa: BLE001
-                print(f"{name:<26} failed")
+                print(f"{name:<32} failed")
         else:
-            print(f"{name:<26} not installed")
+            print(f"{name:<32} not installed")
 
 
 if __name__ == "__main__":

@@ -71,7 +71,7 @@ class Lexer:
                     npos, token, value = tokenizer(m)
                     assert npos > pos
                     append((lineno, token, value))
-                    lineno += source[pos:npos].count("\n")
+                    lineno += source.count("\n", pos, npos)
                     pos = npos
                     break
             else:

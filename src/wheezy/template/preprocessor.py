@@ -1,7 +1,7 @@
 import typing
 from collections.abc import Callable, Mapping
 
-from wheezy.template.comp import allocate_lock  # type: ignore[attr-defined]
+from wheezy.template.comp import allocate_lock
 from wheezy.template.engine import Engine
 from wheezy.template.loader import ChainLoader, DictLoader
 from wheezy.template.typing import Loader, SupportsRender

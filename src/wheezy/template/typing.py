@@ -38,7 +38,7 @@ class Builder(ABC):
 Tokenizer = Callable[[re.Match[str]], Token]
 LexerRule = tuple[re.Pattern[str], Tokenizer]
 PreProcessorRule = Callable[[str], str]
-PostProcessorRule = Callable[[list[Token]], str]
+PostProcessorRule = Callable[[list[Token]], None]
 BuilderRule = Callable[
     [
         Builder,

@@ -3,7 +3,12 @@ import typing
 from collections.abc import Iterable
 
 from wheezy.template.comp import EXTRA_LINE
-from wheezy.template.typing import Builder, LexerRule, ParserConfig, Token
+from wheezy.template.typing import (
+    Builder,
+    LexerRule,
+    ParserConfig,
+    Token,
+)
 from wheezy.template.utils import find_all_balanced
 
 # region: config
@@ -17,10 +22,16 @@ out_tokens = ["markup", "var", "include"]
 extends_tokens = ["def ", "require", "import ", "from "]
 known_var_filters = {"s": "str"}
 
-
+DEF_REGISTER_PARTS = (
+    "super_defs['",
+    "'] = ",
+    "; ",
+    " = local_defs.setdefault('",
+    "', ",
+    ")",
+)
 WRITER_DECLARE = "_b = []; w = _b.append"
 WRITER_RETURN = "return ''.join(_b)"
-
 
 # region: lexer extensions
 
@@ -228,19 +239,7 @@ def build_def_empty(
     builder.start_block()
     builder.add(lineno, "return ''")
     builder.end_block()
-    builder.add(
-        lineno + 1,
-        def_name.join(
-            (
-                "super_defs['",
-                "'] = ",
-                "; ",
-                " = local_defs.setdefault('",
-                "', ",
-                ")",
-            )
-        ),
-    )
+    builder.add(lineno + 1, def_name.join(DEF_REGISTER_PARTS))
     return True
 
 
@@ -262,19 +261,7 @@ def build_def_single_markup(
     builder.start_block()
     builder.add(ln, "return " + value)
     builder.end_block()
-    builder.add(
-        ln + 1,
-        def_name.join(
-            (
-                "super_defs['",
-                "'] = ",
-                "; ",
-                " = local_defs.setdefault('",
-                "', ",
-                ")",
-            )
-        ),
-    )
+    builder.add(ln + 1, def_name.join(DEF_REGISTER_PARTS))
     return True
 
 
@@ -298,19 +285,7 @@ def build_def(
     lineno = builder.lineno
     builder.add(lineno, WRITER_RETURN)
     builder.end_block()
-    builder.add(
-        lineno + 1,
-        def_name.join(
-            (
-                "super_defs['",
-                "'] = ",
-                "; ",
-                " = local_defs.setdefault('",
-                "', ",
-                ")",
-            )
-        ),
-    )
+    builder.add(lineno + 1, def_name.join(DEF_REGISTER_PARTS))
     return True
 
 

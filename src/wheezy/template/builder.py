@@ -25,10 +25,10 @@ class BlockBuilder(Builder):
         indent: str = "",
         lineno: int = 0,
     ) -> None:
-        self.rules = rules
+        self.buf: list[str] = []
         self.indent = indent
         self.lineno = lineno
-        self.buf: list[str] = []
+        self.rules = rules
 
     def start_block(self) -> None:
         self.indent += "    "
@@ -93,8 +93,8 @@ class SourceBuilder:
         builder_offset: int = 2,
         **ignore: typing.Any,
     ) -> None:
-        self.rules = builder_rules
         self.lineno = 0 - builder_offset
+        self.rules = builder_rules
 
     def build_source(self, nodes: Iterable[Token]) -> str:
         builder = BlockBuilder(self.rules)

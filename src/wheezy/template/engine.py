@@ -3,7 +3,7 @@ from collections.abc import Mapping
 from types import ModuleType
 
 from wheezy.template.builder import SourceBuilder, builder_scan
-from wheezy.template.comp import allocate_lock  # type: ignore[attr-defined]
+from wheezy.template.comp import allocate_lock
 from wheezy.template.compiler import Compiler
 from wheezy.template.lexer import Lexer, lexer_scan
 from wheezy.template.parser import Parser, parser_scan

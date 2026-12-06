@@ -53,7 +53,9 @@ class Parser(ParserConfig):
                 yield (t[0], "end", "")
             yield t
 
-    def parse_iter(self, tokens: Iterator[Token]) -> Iterator[typing.Any]:
+    def parse_iter(
+        self, tokens: Iterator[Token]
+    ) -> Iterator[tuple[int, str, typing.Any]]:
         operands = []
         for lineno, token, value in tokens:
             if token in self.rules:
@@ -73,5 +75,5 @@ class Parser(ParserConfig):
         if operands:
             yield operands[0][0], "out", operands
 
-    def parse(self, tokens: list[Token]) -> list[typing.Any]:
+    def parse(self, tokens: list[Token]) -> list[tuple[int, str, typing.Any]]:
         return list(self.parse_iter(self.end_continue(tokens)))
