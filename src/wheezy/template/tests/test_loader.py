@@ -61,6 +61,26 @@ class FileLoaderTestCase(unittest.TestCase):
         """Tests load if the name is not a file."""
         assert not self.loader.load("..")
 
+    def test_load_outside_searchpath(self) -> None:
+        """Traversal and absolute names outside directories are rejected."""
+        outside = os.path.join(self.tmpldir, "..", "__init__.py")
+        assert os.path.isfile(outside)
+        assert not self.loader.load("../__init__.py")
+        assert not self.loader.load(os.path.abspath(outside))
+
+    def test_load_different_drive(self) -> None:
+        """Windows: commonpath raises ValueError for different drives."""
+        with patch(
+            "os.path.commonpath", side_effect=ValueError("different drives")
+        ):
+            assert not self.loader.load("__init__.py")
+
+    def test_load_absolute_inside(self) -> None:
+        """Absolute name inside a search directory is allowed."""
+        assert "" == self.loader.load(
+            os.path.join(self.tmpldir, "__init__.py")
+        )
+
 
 class DictLoaderTestCase(unittest.TestCase):
     """Test the ``DictLoader``."""

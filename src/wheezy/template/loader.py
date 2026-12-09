@@ -53,8 +53,12 @@ class FileLoader(Loader):
     def get_fullname(self, name: str) -> str | None:
         """Returns a full path by a template name."""
         for path in self.searchpath:
-            filename = os.path.join(path, name)
-            if os.path.isfile(filename):
+            filename = os.path.abspath(os.path.join(path, name))
+            try:
+                inside = os.path.commonpath((path, filename)) == path
+            except ValueError:  # different drives on Windows
+                inside = False
+            if inside and os.path.isfile(filename):
                 return filename
         return None
 
